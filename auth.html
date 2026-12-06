@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login and Register | Vijay Viswanathan</title>
+  <meta name="description" content="Login and registration page with a clean white theme, built as a front-end demo.">
+  <meta name="theme-color" content="#f5f7fa">
+  <meta name="referrer" content="no-referrer">
+  <!-- Strict policy: nothing external can load and forms cannot send data anywhere -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M20 30v-6a12 12 0 0124 0v6M18 30h28v20H18z' fill='none' stroke='white' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    /* Design tokens: white theme. Change these lines to change the whole look */
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --border: #cfd6e0;
+      --text: #1a202c;
+      --muted: #4a5568;
+      --accent: #0f766e;
+      --danger: #b42318;
+      --success: #067647;
+      --radius: 12px;
+    }
+
+    /* Base reset and page defaults */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+      background: var(--bg); color: var(--text); line-height: 1.6; font-size: 1rem;
+      font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-wrap: anywhere;
+    }
+    h1, h2, p { margin: 0; }
+    a { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    /* Card that holds the tabs and forms */
+    .auth-card {
+      width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 2rem 1.5rem; box-shadow: 0 10px 30px rgba(26, 32, 44, 0.08);
+    }
+    .brand { text-align: center; margin-bottom: 1.5rem; }
+    .brand h1 { font-size: 1.5rem; margin-top: 0.5rem; }
+    .brand p { color: var(--muted); }
+    .brand-icon {
+      display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem;
+      border-radius: var(--radius); background: var(--accent); color: var(--surface); font-weight: 700; font-size: 1.25rem;
+    }
+
+    /* Tabs: switch between Login and Register */
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.25rem; background: var(--bg); border-radius: var(--radius); margin-bottom: 1.5rem; }
+    .tab {
+      min-height: 44px; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted);
+      font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .tab[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(26, 32, 44, 0.15); }
+
+    /* Form fields */
+    .panel[hidden] { display: none; }
+    .field { margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+    input {
+      width: 100%; min-height: 44px; padding: 0 0.75rem; font: inherit; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    input:hover { border-color: var(--muted); }
+    input[aria-invalid="true"] { border-color: var(--danger); }
+    .password-row { display: flex; gap: 0.5rem; }
+    .toggle-button {
+      min-height: 44px; min-width: 64px; padding: 0 0.75rem; background: var(--surface); color: var(--accent);
+      border: 1px solid var(--border); border-radius: var(--radius); font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .error { color: var(--danger); font-size: 0.9375rem; min-height: 1.4rem; }
+    .hint { color: var(--muted); font-size: 0.9375rem; }
+
+    /* Password strength meter */
+    .meter { height: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 0.5rem 0 0.25rem; }
+    .meter-fill { height: 100%; width: 0; background: var(--danger); transition: width 0.3s ease; }
+
+    /* Buttons and messages */
+    .submit-button {
+      width: 100%; min-height: 48px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--surface);
+      font: inherit; font-weight: 700; cursor: pointer; margin-top: 0.5rem;
+    }
+    .submit-button:hover { background: var(--text); }
+    .form-message { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius); border: 1px solid var(--success); color: var(--success); }
+    .form-message:empty { display: none; }
+    .note { margin-top: 1.5rem; text-align: center; color: var(--muted); font-size: 0.9375rem; }
+
+    /* Respect the reduced-motion setting */
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="auth-card">
+    <!-- Heading: icon, title and short line -->
+    <header class="brand">
+      <span class="brand-icon" aria-hidden="true">V</span>
+      <h1>Welcome</h1>
+      <p>Login to your account or create a new one.</p>
+    </header>
+
+    <!-- Tabs: Login and Register -->
+    <div class="tabs" role="tablist" aria-label="Account options">
+      <button class="tab" id="tab-login" type="button" role="tab" aria-selected="true" aria-controls="panel-login">Login</button>
+      <button class="tab" id="tab-register" type="button" role="tab" aria-selected="false" aria-controls="panel-register" tabindex="-1">Register</button>
+    </div>
+
+    <!-- Login form -->
+    <section class="panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required aria-describedby="login-email-error">
+          <p class="error" id="login-email-error"></p>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="password-row">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-password-error">
+            <button class="toggle-button" type="button" data-target="login-password" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <p class="error" id="login-password-error"></p>
+        </div>
+        <button class="submit-button" type="submit">Login</button>
+        <p class="form-message" id="login-message" role="status"></p>
+      </form>
+    </section>
+
+    <!-- Registration form -->
+    <section class="panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden>
+      <form id="register-form" novalidate>
+        <div class="field">
+          <label for="register-name">Full name</label>
+          <input id="register-name" name="name" type="text" autocomplete="name" required aria-describedby="register-name-error">
+          <p class="error" id="register-name-error"></p>
+        </div>
+        <div class="field">
+          <label for="register-email">Email</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" required aria-describedby="register-email-error">
+          <p class="error" id="register-email-error"></p>
+        </div>
+        <div class="field">
+          <label for="register-password">Password</label>
+          <div class="password-row">
+            <input id="register-password" name="password" type="password" autocomplete="new-password" required aria-describedby="register-password-error strength-text">
+            <button class="toggle-button" type="button" data-target="register-password" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <div class="meter" aria-hidden="true"><div class="meter-fill" id="strength-fill"></div></div>
+          <p class="hint" id="strength-text">Use 8 or more characters with upper case, lower case, a number and a symbol.</p>
+          <p class="error" id="register-password-error"></p>
+        </div>
+        <div class="field">
+          <label for="register-confirm">Confirm password</label>
+          <input id="register-confirm" name="confirm" type="password" autocomplete="new-password" required aria-describedby="register-confirm-error">
+          <p class="error" id="register-confirm-error"></p>
+        </div>
+        <button class="submit-button" type="submit">Create account</button>
+        <p class="form-message" id="register-message" role="status"></p>
+      </form>
+    </section>
+
+    <!-- Honest note: this page has no server -->
+    <p class="note">Demo page: nothing is sent or saved. A real login needs a secure back-end. <a href="index.html">Back to portfolio</a></p>
+  </main>
+
+  <script>
+    var tabs = [document.getElementById("tab-login"), document.getElementById("tab-register")];
+
+    // Show one tab panel and hide the other
+    function selectTab(tab) {
+      tabs.forEach(function (item) {
+        var active = item === tab;
+        item.setAttribute("aria-selected", String(active));
+        item.tabIndex = active ? 0 : -1;
+        document.getElementById(item.getAttribute("aria-controls")).hidden = !active;
+      });
+    }
+
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () { selectTab(tab); });
+      // Arrow keys move between tabs
+      tab.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          var next = tabs[(index + 1) % tabs.length];
+          selectTab(next);
+          next.focus();
+        }
+      });
+    });
+
+    // Open the Register tab when the page address ends with #register
+    function openFromAddress() {
+      selectTab(location.hash === "#register" ? tabs[1] : tabs[0]);
+    }
+    openFromAddress();
+    window.addEventListener("hashchange", openFromAddress);
+
+    // Show or hide a password when its button is pressed
+    document.querySelectorAll(".toggle-button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var input = document.getElementById(button.getAttribute("data-target"));
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        button.textContent = show ? "Hide" : "Show";
+        button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        button.setAttribute("aria-pressed", String(show));
+      });
+    });
+
+    // Write or clear an error under a field
+    function setError(inputId, message) {
+      var input = document.getElementById(inputId);
+      document.getElementById(inputId + "-error").textContent = message;
+      input.setAttribute("aria-invalid", message ? "true" : "false");
+      return !message;
+    }
+
+    // Simple email shape check
+    function isEmail(value) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); }
+
+    // Count how many password rules are met (0 to 5)
+    function passwordScore(value) {
+      var score = 0;
+      if (value.length >= 8) { score++; }
+      if (/[a-z]/.test(value)) { score++; }
+      if (/[A-Z]/.test(value)) { score++; }
+      if (/[0-9]/.test(value)) { score++; }
+      if (/[^A-Za-z0-9]/.test(value)) { score++; }
+      return score;
+    }
+
+    // Update the strength bar while typing
+    document.getElementById("register-password").addEventListener("input", function (event) {
+      var score = passwordScore(event.target.value);
+      var labels = ["Very weak", "Weak", "Fair", "Good", "Strong", "Very strong"];
+      var fill = document.getElementById("strength-fill");
+      fill.style.width = (score * 20) + "%";
+      fill.style.background = score >= 4 ? "var(--success)" : "var(--danger)";
+      document.getElementById("strength-text").textContent = event.target.value ? "Strength: " + labels[score] : "Use 8 or more characters with upper case, lower case, a number and a symbol.";
+    });
+
+    // Check the login form (no data is sent anywhere)
+    document.getElementById("login-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var emailOk = setError("login-email", isEmail(document.getElementById("login-email").value.trim()) ? "" : "Enter a valid email address.");
+      var passOk = setError("login-password", document.getElementById("login-password").value ? "" : "Enter your password.");
+      document.getElementById("login-message").textContent = (emailOk && passOk) ? "Demo only: the form is valid, but no data was sent or saved." : "";
+    });
+
+    // Check the registration form (no data is sent anywhere)
+    document.getElementById("register-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var name = document.getElementById("register-name").value.trim();
+      var password = document.getElementById("register-password").value;
+      var results = [
+        setError("register-name", name.length >= 2 ? "" : "Enter your full name."),
+        setError("register-email", isEmail(document.getElementById("register-email").value.trim()) ? "" : "Enter a valid email address."),
+        setError("register-password", passwordScore(password) === 5 ? "" : "Password must meet all five rules."),
+        setError("register-confirm", password && password === document.getElementById("register-confirm").value ? "" : "Passwords do not match.")
+      ];
+      document.getElementById("register-message").textContent = results.every(Boolean) ? "Demo only: the form is valid, but no account was created and no data was saved." : "";
+    });
+  </script>
+</body>
+</html>
